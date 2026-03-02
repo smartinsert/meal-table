@@ -10,7 +10,7 @@ export default function Home() {
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [editingMeal, setEditingMeal] = useState<MealItem | null>(null);
   
-  const { isLoaded, getMealsByType, addMeal, updateMeal, deleteMeal } = useMealStore();
+  const { isLoaded, meals, syncStatus, getMealsByType, addMeal, updateMeal, deleteMeal, syncToCloud, syncFromCloud } = useMealStore();
 
   const handleAddClick = () => {
     setEditingMeal(null);
@@ -42,6 +42,25 @@ export default function Home() {
       <header className="header glass-panel">
         <h1>All Meals</h1>
         <p className="subtitle">Health First</p>
+        
+        <div className="sync-controls">
+          <button 
+            onClick={syncToCloud} 
+            className={`btn-sync ${syncStatus === "syncing" ? "loading" : ""}`}
+            disabled={syncStatus === "syncing"}
+          >
+            {syncStatus === "syncing" ? "☁️ Syncing..." : "☁️ Backup to Cloud"}
+          </button>
+          <button 
+            onClick={syncFromCloud} 
+            className="btn-sync-secondary"
+            disabled={syncStatus === "syncing"}
+          >
+            📥 Restore
+          </button>
+        </div>
+        {syncStatus === "success" && <p className="sync-msg success">Sync Successful!</p>}
+        {syncStatus === "error" && <p className="sync-msg error">Sync Failed. Check Configuration.</p>}
       </header>
 
       <nav className="tabs-nav glass-panel">
@@ -112,7 +131,7 @@ export default function Home() {
         }
 
         .header {
-          padding: 2rem 1.5rem;
+          padding: 2rem 1.5rem 1.5rem;
           text-align: center;
           margin-bottom: 2rem;
           border-radius: 0 0 24px 24px;
@@ -129,7 +148,44 @@ export default function Home() {
         .subtitle {
           color: var(--text-muted);
           font-weight: 500;
+          margin-bottom: 1.5rem;
         }
+
+        .sync-controls {
+          display: flex;
+          justify-content: center;
+          gap: 0.75rem;
+          margin-top: 1rem;
+        }
+
+        .btn-sync {
+          background: var(--primary);
+          color: white;
+          padding: 0.5rem 1rem;
+          border-radius: 20px;
+          font-size: 0.85rem;
+          font-weight: 600;
+          box-shadow: var(--shadow);
+        }
+
+        .btn-sync-secondary {
+          background: var(--background);
+          color: var(--primary);
+          border: 1px solid var(--primary);
+          padding: 0.5rem 1rem;
+          border-radius: 20px;
+          font-size: 0.85rem;
+          font-weight: 600;
+        }
+
+        .sync-msg {
+          font-size: 0.8rem;
+          margin-top: 0.5rem;
+          font-weight: 500;
+        }
+
+        .sync-msg.success { color: var(--success); }
+        .sync-msg.error { color: var(--danger); }
 
         .tabs-nav {
           display: flex;
